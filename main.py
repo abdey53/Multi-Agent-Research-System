@@ -1,4 +1,4 @@
-from src.tools.tools import web_search, scrape_url
+from src.pipelines.pipelines import research_pipeline
 
-r = web_search.invoke("what is the latest reasearch on using AI for climate change migration?")
-print(r)
+topic = "impact of AI on the job market in 2026"
+research_pipeline(topic)
