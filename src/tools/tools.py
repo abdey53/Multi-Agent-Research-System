@@ -13,14 +13,16 @@ load_dotenv()
 
 tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
+MAX_SCRAPED_CHARS = 2000
+
 @tool
 def tavily_search(query: str) -> str:
     """Search the web using Tavily. Pass the search query string in the 'query' argument. Returns titles, URLs, and snippets."""
-    results = tavily.search(query=query, max_results=5)
+    results = tavily.search(query=query, max_results=3)
     out = []
     for r in results['results']:
         out.append(
-            f"Title: {r['title']}\nURL: {r['url']}\nsnippet: {r['content'][:300]}\n")
+            f"Title: {r['title']}\nURL: {r['url']}\nsnippet: {r['content'][:200]}\n")
 
     return "\n-----\n".join(out)
 
@@ -63,7 +65,7 @@ def scrape_url(url: str) -> str:
 
         if extracted and len(extracted.strip()) > 200:
             cleaned = re.sub(r'\s+', ' ', extracted)
-            return cleaned[:5000]
+            return cleaned[:MAX_SCRAPED_CHARS]
 
         # -----------------------------------------------------
         # Strategy 2 -> readability
@@ -88,7 +90,7 @@ def scrape_url(url: str) -> str:
 
         if text and len(text.strip()) > 200:
             cleaned = re.sub(r'\s+', ' ', text)
-            return cleaned[:5000]
+            return cleaned[:MAX_SCRAPED_CHARS]
 
         # -----------------------------------------------------
         # Strategy 3 -> fallback full page extraction
@@ -111,7 +113,7 @@ def scrape_url(url: str) -> str:
         cleaned = re.sub(r'\s+', ' ', text)
 
         if cleaned:
-            return cleaned[:5000]
+            return cleaned[:MAX_SCRAPED_CHARS]
 
         return "Could not extract meaningful content from the page."
 

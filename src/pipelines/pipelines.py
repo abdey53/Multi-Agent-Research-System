@@ -1,5 +1,8 @@
 from src.agents.agents import build_search_agent, build_reader_agent, writer_chain, critic_chain
 
+MAX_CONTEXT_CHARS = 1800
+
+
 def research_pipeline(topic: str, on_step=None) -> dict:
     state = {}
 
@@ -46,8 +49,8 @@ def research_pipeline(topic: str, on_step=None) -> dict:
     print("=" * 50)
 
     research_combined = (
-        f"SEARCH RESULTS : \n {state['search_results']} \n\n"
-        f"DETAILED SCRAPED CONTENT : \n {state['scraped_content']}"
+        f"SEARCH RESULTS : \n {state['search_results'][:MAX_CONTEXT_CHARS]} \n\n"
+        f"DETAILED SCRAPED CONTENT : \n {state['scraped_content'][:MAX_CONTEXT_CHARS]}"
     )
 
     state["report"] = writer_chain.invoke({

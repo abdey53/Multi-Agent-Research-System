@@ -7,7 +7,12 @@ from src.tools.tools import tavily_search, scrape_url
 
 load_dotenv()
 
-llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0,
+    max_tokens=1024,
+    max_retries=2,
+)
 
 # 1st Agent: Search agent
 def build_search_agent():
@@ -16,9 +21,9 @@ def build_search_agent():
         tools=[tavily_search],
         system_prompt=(
             "You are a research search agent. "
-            "Always call the `tavily_search` tool with a JSON object containing only "
+            "Call the `tavily_search` tool ONCE with a JSON object containing only "
             "the string parameter `query` (for example: {\"query\": \"AI job market 2026\"}). "
-            "Then summarize the key findings along with their exact URLs."
+            "Then return a concise summary of the key findings along with their exact URLs."
         ),
     )
 
@@ -29,9 +34,10 @@ def build_reader_agent():
         tools=[scrape_url],
         system_prompt=(
             "You are a research reader agent. "
-            "Always call the `scrape_url` tool with a JSON object containing only "
-            "the string parameter `url` (for example: {\"url\": \"https://example.com/article\"}). "
-            "Then summarize the important details extracted from the page."
+            "Call the `scrape_url` tool ONLY ONCE on the single most relevant URL, "
+            "passing a JSON object containing only the string parameter `url` "
+            "(for example: {\"url\": \"https://example.com/article\"}). "
+            "Then concisely summarize the important details extracted from the page."
         ),
     )
 
